@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image Converter by KB</title>
+  </head>
+  <body>
+    <main>
+      <h1>Image Converter</h1>
+      <p class="sub">Enter a target size in KB. <code>100</code> means about 100&nbsp;KB.</p>
+
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" hidden />
+        <span id="dropText">Click or drop an image here</span>
+      </label>
+
+      <div class="row">
+        <label>Target size (KB)
+          <input type="number" id="kb" min="1" step="1" value="100" />
+        </label>
+        <label>Format
+          <select id="format">
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/webp">WebP</option>
+            <option value="image/png">PNG (shrinks dimensions)</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="go" disabled>Resize</button>
+      <p id="status" role="status"></p>
+
+      <section id="result" hidden>
+        <img id="preview" alt="Resized preview" />
+        <p id="info"></p>
+        <a id="download" class="btn">Download</a>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
