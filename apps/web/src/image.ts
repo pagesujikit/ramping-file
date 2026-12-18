@@ -1,5 +1,4 @@
-import './style.css';
-import { fitToSize, type Encoder } from './compress';
+import { fitToSize, type Encoder } from '@rampingfile/image-resize';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 

@@ -8,7 +8,7 @@ import { fitToSize, type Encoder } from './compress.ts';
 const [input, kbArg] = process.argv.slice(2);
 const targetKb = Number(kbArg);
 if (!input || !Number.isFinite(targetKb) || targetKb <= 0) {
-  console.error('Usage: node src/cli.ts <image> <target-kb>');
+  console.error('Usage: pnpm image <image> <target-kb>');
   process.exit(1);
 }
 

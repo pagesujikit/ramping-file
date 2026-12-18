@@ -2,12 +2,12 @@
 import { access, constants } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { parse, join } from "node:path";
-import { resizePdf } from "./resize.js";
+import { resizePdf } from "./resize.ts";
 
 const kb = (b: number) => `${(b / 1024).toFixed(1)} KB`;
 
 function usage(): never {
-  console.error("Usage: document-resizer <file.pdf> <target-size-in-KB>\nExample: document-resizer file.pdf 1000");
+  console.error("Usage: pnpm pdf <file.pdf> <target-size-in-KB>\nExample: pnpm pdf file.pdf 1000");
   process.exit(2);
 }
 

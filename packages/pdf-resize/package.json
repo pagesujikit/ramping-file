@@ -1,16 +1,12 @@
 {
-  "name": "document-resizer",
+  "name": "@rampingfile/pdf-resize",
+  "private": true,
   "version": "1.0.0",
-  "description": "Shrink a PDF to a target size in KB",
   "type": "module",
-  "bin": { "document-resizer": "dist/cli.js" },
+  "exports": { ".": "./src/levels.ts" },
+  "bin": { "rampingfile-pdf": "src/cli.ts" },
   "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc --noEmit"
-  },
-  "packageManager": "pnpm@10.28.1",
-  "devDependencies": {
-    "@types/node": "^24.0.0",
-    "typescript": "^5.9.0"
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
   }
 }
