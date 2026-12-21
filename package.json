@@ -10,7 +10,9 @@
     "dev": "nx run @rampingfile/web:dev",
     "build": "nx run-many -t build",
     "test": "nx run-many -t test",
-    "typecheck": "nx run-many -t typecheck"
+    "typecheck": "nx run-many -t typecheck",
+    "deploy:workers": "pnpm build && pnpm dlx wrangler@4 deploy",
+    "deploy:pages": "pnpm build && pnpm dlx wrangler@4 pages deploy apps/web/dist --project-name rampingfile"
   },
   "devDependencies": {
     "nx": "^24.1.1",

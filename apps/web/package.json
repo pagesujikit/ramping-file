@@ -7,9 +7,7 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json",
-    "deploy": "pnpm build && pnpm dlx wrangler@4 deploy",
-    "deploy:pages": "pnpm build && pnpm dlx wrangler@4 pages deploy dist --project-name rampingfile"
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@okathira/ghostpdl-wasm": "1.1.0",

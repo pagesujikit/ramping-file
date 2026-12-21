@@ -32,21 +32,21 @@ pnpm --filter @rampingfile/web preview
 
 ## Deploy to Cloudflare
 
-The site is static (about 15 MB of it is the Ghostscript WebAssembly file, under Cloudflare's 25 MiB per-file limit). No server code and no extra config beyond [apps/web/wrangler.jsonc](apps/web/wrangler.jsonc).
+The site is static (about 15 MB of it is the Ghostscript WebAssembly file, under Cloudflare's 25 MiB per-file limit). No server code and no extra config beyond [wrangler.jsonc](wrangler.jsonc) at the repo root.
 
 **Workers** (static assets):
 
 ```bash
-pnpm --filter @rampingfile/web deploy
+pnpm deploy:workers
 ```
 
 **Pages**:
 
 ```bash
-pnpm --filter @rampingfile/web deploy:pages
+pnpm deploy:pages
 ```
 
-Or connect the repo in the Cloudflare dashboard. Root directory: repo root. Build command: `pnpm build`. For Pages, set the output directory to `apps/web/dist`. For Workers, set the deploy command to `cd apps/web && npx wrangler deploy`.
+Or connect the repo in the Cloudflare dashboard, with the root directory at the repo root and build command `pnpm build`. For Workers, keep the default deploy command `npx wrangler deploy` (it reads the root wrangler.jsonc). For Pages, set the output directory to `apps/web/dist`.
 
 ## Layout
 
