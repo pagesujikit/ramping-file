@@ -1,0 +1,19 @@
+{
+  "name": "@rampingfile/web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "deploy": "pnpm build && pnpm dlx wrangler@4 deploy",
+    "deploy:pages": "pnpm build && pnpm dlx wrangler@4 pages deploy dist --project-name rampingfile"
+  },
+  "dependencies": {
+    "@okathira/ghostpdl-wasm": "1.1.0",
+    "@rampingfile/image-resize": "workspace:*",
+    "@rampingfile/pdf-resize": "workspace:*"
+  }
+}

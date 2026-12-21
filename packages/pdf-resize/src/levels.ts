@@ -1,9 +1,4 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { stat, copyFile, rm } from "node:fs/promises";
-
-const run = promisify(execFile);
-
+// Ghostscript settings and the level search, run in the browser (WebAssembly).
 /** Compression levels, from gentlest to most aggressive. */
 export interface Level {
   dpi: number;
@@ -22,9 +17,9 @@ export const LEVELS: Level[] = [
   { dpi: 24, jpegQuality: 15 },
 ];
 
-async function gs(input: string, output: string, level: Level): Promise<void> {
+export function gsArgs(input: string, output: string, level: Level): string[] {
   const { dpi, jpegQuality } = level;
-  const args = [
+  return [
     "-sDEVICE=pdfwrite",
     "-dCompatibilityLevel=1.4",
     "-dNOPAUSE",
@@ -52,7 +47,6 @@ async function gs(input: string, output: string, level: Level): Promise<void> {
     "-f",
     input,
   ];
-  await run("gs", args, { maxBuffer: 64 * 1024 * 1024 });
 }
 
 function qfactor(quality: number): string {
@@ -60,54 +54,29 @@ function qfactor(quality: number): string {
   return (0.1 + ((100 - quality) / 85) * 2.3).toFixed(2);
 }
 
-export interface ResizeResult {
+export interface ShrinkResult {
   ok: boolean;
-  originalBytes: number;
-  finalBytes: number;
-  level?: Level;
+  data: Uint8Array;
 }
 
 /**
- * Shrink `input` until it is <= targetBytes. Writes to `output`.
- * If the target can't be reached, writes the smallest result achieved and returns ok=false.
+ * Tries each level until the output is <= targetBytes. If none fits, returns the
+ * smallest output, or the original when nothing got smaller.
  */
-export async function resizePdf(
-  input: string,
-  output: string,
+export async function shrinkToTarget(
+  original: Uint8Array,
   targetBytes: number,
+  compress: (level: Level) => Promise<Uint8Array>,
   onAttempt?: (level: Level, bytes: number) => void,
-): Promise<ResizeResult> {
-  const originalBytes = (await stat(input)).size;
-  if (originalBytes <= targetBytes) {
-    if (input !== output) await copyFile(input, output);
-    return { ok: true, originalBytes, finalBytes: originalBytes };
+): Promise<ShrinkResult> {
+  if (original.length <= targetBytes) return { ok: true, data: original };
+
+  let best = original;
+  for (const level of LEVELS) {
+    const data = await compress(level);
+    onAttempt?.(level, data.length);
+    if (data.length <= targetBytes) return { ok: true, data };
+    if (data.length < best.length) best = data;
   }
-
-  const tmp = `${output}.tmp.pdf`;
-  let best: { bytes: number; level: Level } | undefined;
-
-  try {
-    for (const level of LEVELS) {
-      await gs(input, tmp, level);
-      const bytes = (await stat(tmp)).size;
-      onAttempt?.(level, bytes);
-
-      if (!best || bytes < best.bytes) {
-        best = { bytes, level };
-        await copyFile(tmp, output);
-      }
-      if (bytes <= targetBytes) {
-        return { ok: true, originalBytes, finalBytes: bytes, level };
-      }
-    }
-  } finally {
-    await rm(tmp, { force: true });
-  }
-
-  // Never leave a result larger than the original.
-  if (best && best.bytes >= originalBytes) {
-    await copyFile(input, output);
-    return { ok: false, originalBytes, finalBytes: originalBytes };
-  }
-  return { ok: false, originalBytes, finalBytes: best!.bytes, level: best!.level };
+  return { ok: false, data: best };
 }

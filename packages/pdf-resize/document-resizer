@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-# Usage: ./document-resizer file.pdf 1000   (size in KB)
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-[ -f "$DIR/dist/cli.js" ] || { echo "Run 'pnpm install && pnpm build' first." >&2; exit 1; }
-exec node "$DIR/dist/cli.js" "$@"
