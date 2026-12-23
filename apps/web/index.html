@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,17 +28,21 @@
           </svg>
           <span>Ramping<span class="dot">F</span>ile</span>
         </h1>
-        <p class="tagline">Make a file fit the size you need.</p>
+        <p class="tagline" data-i18n="tagline">Buat file pas dengan ukuran yang kamu butuhkan.</p>
+        <div class="lang" role="group" data-i18n-label="lang.label" aria-label="Bahasa">
+          <button type="button" data-lang="id" aria-pressed="true">ID</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
       </header>
 
-      <nav class="tools" aria-label="Choose a tool">
+      <nav class="tools" data-i18n-label="tabs.label" aria-label="Pilih alat">
         <a href="#image" data-tool="image">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="1.6" /><path d="m21 15-4.5-4.5L6 21" /></svg>
-          Image
+          <span data-i18n="tab.image">Gambar</span>
         </a>
         <a href="#pdf" data-tool="pdf">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 17c1.5-2 2.5-4 2.5-6.5 0 0-.5-1 0 0 .5 2.5 2 4 3.5 5-2 0-4 .5-6 1.5Z" /></svg>
-          PDF
+          <span data-i18n="tab.pdf">PDF</span>
         </a>
       </nav>
 
@@ -55,21 +59,21 @@
               <path d="M26 55a7 7 0 0 1 .8-13.9A10 10 0 0 1 46 39a6.5 6.5 0 0 1 0 13H44" />
               <path d="m36 56V45m-4 4 4-4 4 4" />
             </svg>
-            <span class="drop-title" id="dropText">Click or drop an image here</span>
-            <span class="drop-sub" id="dropSub">or browse from your device</span>
-            <span class="drop-meta">Supports JPG, PNG, WEBP • Max 50MB</span>
+            <span class="drop-title" id="dropText" data-i18n="drop.image.title"></span>
+            <span class="drop-sub" id="dropSub" data-i18n="drop.image.sub"></span>
+            <span class="drop-meta" data-i18n="drop.image.meta"></span>
           </label>
 
           <div class="row">
             <label class="field">
-              <span class="field-label">Target size (KB)</span>
+              <span class="field-label" data-i18n="field.target"></span>
               <span class="control">
                 <input type="number" id="kb" min="1" step="1" value="100" inputmode="numeric" />
                 <span class="unit">KB</span>
               </span>
             </label>
             <label class="field">
-              <span class="field-label">Format</span>
+              <span class="field-label" data-i18n="field.format"></span>
               <span class="control select">
                 <svg class="lead" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
                 <select id="format">
@@ -92,7 +96,7 @@
 
           <button id="go" class="primary" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
-            Resize Image
+            <span data-i18n="btn.resize.image"></span>
           </button>
           <p id="status" class="status" role="status"></p>
 
@@ -102,11 +106,11 @@
               <img id="preview" alt="Preview" hidden />
             </div>
             <div class="preview-text">
-              <strong id="previewTitle">Waiting for image upload...</strong>
-              <span id="info">preview will appear here</span>
+              <strong id="previewTitle" data-i18n="preview.image.title"></strong>
+              <span id="info" data-i18n="preview.image.sub"></span>
             </div>
           </div>
-          <a id="download" class="primary ghost" hidden>Download</a>
+          <a id="download" class="primary ghost" hidden data-i18n="btn.download"></a>
         </div>
 
         <!-- PDF tool -->
@@ -121,14 +125,14 @@
               <path d="M26 55a7 7 0 0 1 .8-13.9A10 10 0 0 1 46 39a6.5 6.5 0 0 1 0 13H44" />
               <path d="m36 56V45m-4 4 4-4 4 4" />
             </svg>
-            <span class="drop-title" id="pdfDropText">Click or drop a PDF here</span>
-            <span class="drop-sub" id="pdfDropSub">or browse from your device</span>
-            <span class="drop-meta">Processed on this device • Never uploaded</span>
+            <span class="drop-title" id="pdfDropText" data-i18n="drop.pdf.title"></span>
+            <span class="drop-sub" id="pdfDropSub" data-i18n="drop.pdf.sub"></span>
+            <span class="drop-meta" data-i18n="drop.pdf.meta"></span>
           </label>
 
           <div class="row">
             <label class="field">
-              <span class="field-label">Target size (KB)</span>
+              <span class="field-label" data-i18n="field.target"></span>
               <span class="control">
                 <input type="number" id="pdfKb" min="1" step="1" value="1000" inputmode="numeric" />
                 <span class="unit">KB</span>
@@ -146,7 +150,7 @@
 
           <button id="pdfGo" class="primary" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
-            Resize PDF
+            <span data-i18n="btn.resize.pdf"></span>
           </button>
           <p id="pdfStatus" class="status" role="status"></p>
 
@@ -155,16 +159,16 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 17c1.5-2 2.5-4 2.5-6.5 0 0-.5-1 0 0 .5 2.5 2 4 3.5 5-2 0-4 .5-6 1.5Z" /></svg>
             </div>
             <div class="preview-text">
-              <strong id="pdfTitle">Waiting for PDF upload...</strong>
-              <span id="pdfInfo">file details will appear here</span>
+              <strong id="pdfTitle" data-i18n="preview.pdf.title"></strong>
+              <span id="pdfInfo" data-i18n="preview.pdf.sub"></span>
             </div>
           </div>
-          <a id="pdfDownload" class="primary ghost" hidden>Download</a>
+          <a id="pdfDownload" class="primary ghost" hidden data-i18n="btn.download"></a>
         </div>
 
         <footer>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6z" /></svg>
-          <p>PDF compression uses <a href="https://github.com/okathira/ghostpdl-wasm">Ghostscript WebAssembly</a> (AGPL-3.0).</p>
+          <p data-i18n="footer"></p>
         </footer>
       </div>
     </main>

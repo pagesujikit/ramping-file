@@ -1,4 +1,5 @@
 import './style.css';
+import { applyLang, setLang, t, type Lang } from './i18n';
 import './image';
 import './pdf';
 
@@ -19,7 +20,7 @@ function wireSizeHelpers(): void {
     const hint = document.querySelector<HTMLElement>(`.hint[data-for="${input.id}"]`)!;
     const sync = () => {
       const kb = Number(input.value);
-      hint.textContent = kb > 0 ? `${kb} means about ${kb} KB target size` : 'Enter a target size in KB';
+      hint.textContent = kb > 0 ? t('hint.size', { kb }) : t('hint.empty');
       for (const chip of chips.querySelectorAll<HTMLButtonElement>('.chip')) {
         chip.classList.toggle('active', Number(chip.dataset.kb) === kb);
       }
@@ -31,10 +32,16 @@ function wireSizeHelpers(): void {
       sync();
     });
     input.addEventListener('input', sync);
+    document.addEventListener('langchange', sync);
     sync();
   }
 }
 
+for (const btn of document.querySelectorAll<HTMLButtonElement>('.lang button')) {
+  btn.addEventListener('click', () => setLang(btn.dataset.lang as Lang));
+}
+
+applyLang();
 window.addEventListener('hashchange', showTool);
 showTool();
 wireSizeHelpers();

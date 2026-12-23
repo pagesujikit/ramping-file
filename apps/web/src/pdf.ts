@@ -1,4 +1,5 @@
 import type { PdfRequest, PdfResponse } from './pdf.worker';
+import { setKey, setText, type Key } from './i18n';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -22,60 +23,63 @@ const fmtKB = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 function loadFile(next: File): void {
   if (busy) return;
   if (!next.name.toLowerCase().endsWith('.pdf')) {
-    statusEl.textContent = 'Please choose a PDF file.';
+    setKey(statusEl, 'status.notPdf');
     return;
   }
   file = next;
-  dropText.textContent = file.name;
-  dropSub.textContent = 'click to choose a different PDF';
+  setText(dropText, file.name);
+  setKey(dropSub, 'drop.pdf.change');
   drop.classList.add('has-file');
-  titleEl.textContent = file.name;
-  infoEl.textContent = fmtKB(file.size);
+  setText(titleEl, file.name);
+  setText(infoEl, fmtKB(file.size));
   goBtn.disabled = false;
-  statusEl.textContent = '';
+  setText(statusEl, '');
   downloadEl.hidden = true;
 }
 
-function finish(message: string): void {
+type Done = { key: Key; args?: Record<string, string | number> } | { text: string };
+
+function finish(message: Done): void {
   busy = false;
   goBtn.disabled = false;
-  statusEl.textContent = message;
+  if ('text' in message) setText(statusEl, message.text);
+  else setKey(statusEl, message.key, message.args);
 }
 
 async function run(): Promise<void> {
   if (!file || busy) return;
   const kb = Number(kbInput.value);
   if (!Number.isFinite(kb) || kb <= 0) {
-    statusEl.textContent = 'Enter a target size greater than 0 KB.';
+    setKey(statusEl, 'status.badTarget');
     return;
   }
   const source = file;
   busy = true;
   goBtn.disabled = true;
   downloadEl.hidden = true;
-  statusEl.textContent = 'Working…';
+  setKey(statusEl, 'status.working');
 
   const worker = new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' });
-  const stop = (message: string) => {
+  const stop = (message: Done) => {
     worker.terminate(); // frees Ghostscript's memory
     finish(message);
   };
-  worker.onerror = () => stop('The PDF engine crashed. The file may be too large for this device.');
+  worker.onerror = () => stop({ key: 'status.crash' });
   worker.onmessage = ({ data: msg }: MessageEvent<PdfResponse>) => {
     if (msg.type === 'loading') {
-      statusEl.textContent = 'Loading the PDF engine (about 15 MB the first time)…';
+      setKey(statusEl, 'status.loadingEngine');
     } else if (msg.type === 'progress') {
-      statusEl.textContent = `Tried ${msg.dpi} dpi: ${fmtKB(msg.bytes)}. Working…`;
+      setKey(statusEl, 'status.progress', { dpi: msg.dpi, size: fmtKB(msg.bytes) });
     } else if (msg.type === 'error') {
-      stop(msg.message);
+      stop({ text: msg.message });
     } else {
       if (lastUrl) URL.revokeObjectURL(lastUrl);
       lastUrl = URL.createObjectURL(new Blob([msg.data as BlobPart], { type: 'application/pdf' }));
       downloadEl.href = lastUrl;
       downloadEl.download = `${source.name.replace(/\.pdf$/i, '')}-resized.pdf`;
-      infoEl.textContent = `${fmtKB(source.size)} → ${fmtKB(msg.data.length)} (target ${kb} KB)`;
+      setKey(infoEl, 'info.pdfResult', { from: fmtKB(source.size), to: fmtKB(msg.data.length), kb });
       downloadEl.hidden = false;
-      stop(msg.ok ? 'Done.' : `Could not get under ${kb} KB. This is the smallest result.`);
+      stop(msg.ok ? { key: 'status.done' } : { key: 'status.pdfTooSmall', args: { kb } });
     }
   };
 
@@ -83,7 +87,7 @@ async function run(): Promise<void> {
     const request: PdfRequest = { data: new Uint8Array(await source.arrayBuffer()), targetBytes: Math.floor(kb * 1024) };
     worker.postMessage(request);
   } catch {
-    stop('Could not read the file.');
+    stop({ key: 'status.readFail' });
   }
 }
 

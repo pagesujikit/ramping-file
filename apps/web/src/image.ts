@@ -1,4 +1,5 @@
 import { fitToSize, type Encoder } from '@rampingfile/image-resize';
+import { setKey, setText, type Key } from './i18n';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -27,30 +28,30 @@ const fmtKB = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
 async function loadFile(file: File): Promise<void> {
   if (!file.type.startsWith('image/')) {
-    statusEl.textContent = 'Please choose an image file.';
+    setKey(statusEl, 'status.notImage');
     return;
   }
   bitmap?.close();
   bitmap = await createImageBitmap(file);
   sourceName = file.name.replace(/\.[^.]+$/, '');
   sourceSize = file.size;
-  dropText.textContent = file.name;
-  dropSub.textContent = 'click to choose a different image';
+  setText(dropText, file.name);
+  setKey(dropSub, 'drop.image.change');
   drop.classList.add('has-file');
   if (sourceUrl) URL.revokeObjectURL(sourceUrl);
   sourceUrl = URL.createObjectURL(file);
-  showPreview(sourceUrl, file.name, `${bitmap.width}×${bitmap.height} · ${fmtKB(file.size)}`);
+  showPreview(sourceUrl, file.name, 'info.source', { dims: `${bitmap.width}×${bitmap.height}`, size: fmtKB(file.size) });
   goBtn.disabled = false;
-  statusEl.textContent = '';
+  setText(statusEl, '');
   downloadEl.hidden = true;
 }
 
-function showPreview(src: string, title: string, info: string): void {
+function showPreview(src: string, title: string, infoKey: Key, args: Record<string, string | number>): void {
   previewEl.src = src;
   previewEl.hidden = false;
   thumbEl.classList.add('filled');
-  previewTitle.textContent = title;
-  infoEl.textContent = info;
+  setText(previewTitle, title);
+  setKey(infoEl, infoKey, args);
 }
 
 function makeEncoder(bmp: ImageBitmap, type: string): Encoder {
@@ -79,12 +80,12 @@ async function run(): Promise<void> {
   if (!bitmap) return;
   const kb = Number(kbInput.value);
   if (!Number.isFinite(kb) || kb <= 0) {
-    statusEl.textContent = 'Enter a target size greater than 0 KB.';
+    setKey(statusEl, 'status.badTarget');
     return;
   }
   const type = formatSel.value;
   goBtn.disabled = true;
-  statusEl.textContent = 'Resizing…';
+  setKey(statusEl, 'status.resizing');
   // Let the UI paint before heavy work.
   await new Promise((r) => setTimeout(r, 0));
 
@@ -93,7 +94,7 @@ async function run(): Promise<void> {
       lossy: type !== 'image/png',
     });
     if (!result) {
-      statusEl.textContent = `Could not get under ${kb} KB. Try a larger target.`;
+      setKey(statusEl, 'status.tooSmall', { kb });
       return;
     }
     if (lastUrl) URL.revokeObjectURL(lastUrl);
@@ -102,14 +103,19 @@ async function run(): Promise<void> {
     downloadEl.download = `${sourceName}-${kb}kb.${EXT[type]}`;
     const w = Math.round(bitmap.width * result.scale);
     const h = Math.round(bitmap.height * result.scale);
-    const info =
-      `${fmtKB(sourceSize)} → ${fmtKB(result.blob.size)} (target ${kb} KB) · ${w}×${h}` +
-      (type === 'image/png' ? '' : ` · quality ${Math.round(result.quality * 100)}%`);
-    showPreview(lastUrl, `${sourceName}-${kb}kb.${EXT[type]}`, info);
+    const png = type === 'image/png';
+    showPreview(lastUrl, `${sourceName}-${kb}kb.${EXT[type]}`, png ? 'info.imageResult' : 'info.imageResultQ', {
+      from: fmtKB(sourceSize),
+      to: fmtKB(result.blob.size),
+      kb,
+      dims: `${w}×${h}`,
+      q: Math.round(result.quality * 100),
+    });
     downloadEl.hidden = false;
-    statusEl.textContent = 'Done.';
+    setKey(statusEl, 'status.done');
   } catch (e) {
-    statusEl.textContent = e instanceof Error ? e.message : 'Something went wrong.';
+    if (e instanceof Error) setText(statusEl, e.message);
+    else setKey(statusEl, 'status.generic');
   } finally {
     goBtn.disabled = false;
   }
