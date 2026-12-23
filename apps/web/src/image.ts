@@ -5,19 +5,22 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const fileInput = $<HTMLInputElement>('file');
 const drop = $<HTMLLabelElement>('drop');
 const dropText = $<HTMLSpanElement>('dropText');
+const dropSub = $<HTMLSpanElement>('dropSub');
+const thumbEl = $<HTMLElement>('thumb');
+const previewTitle = $<HTMLElement>('previewTitle');
 const kbInput = $<HTMLInputElement>('kb');
 const formatSel = $<HTMLSelectElement>('format');
 const goBtn = $<HTMLButtonElement>('go');
 const statusEl = $<HTMLParagraphElement>('status');
-const resultEl = $<HTMLElement>('result');
 const previewEl = $<HTMLImageElement>('preview');
-const infoEl = $<HTMLParagraphElement>('info');
+const infoEl = $<HTMLElement>('info');
 const downloadEl = $<HTMLAnchorElement>('download');
 
 let bitmap: ImageBitmap | null = null;
 let sourceName = 'image';
 let sourceSize = 0;
 let lastUrl: string | null = null;
+let sourceUrl: string | null = null;
 
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' };
 const fmtKB = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
@@ -31,10 +34,23 @@ async function loadFile(file: File): Promise<void> {
   bitmap = await createImageBitmap(file);
   sourceName = file.name.replace(/\.[^.]+$/, '');
   sourceSize = file.size;
-  dropText.textContent = `${file.name} · ${bitmap.width}×${bitmap.height} · ${fmtKB(file.size)}`;
+  dropText.textContent = file.name;
+  dropSub.textContent = 'click to choose a different image';
+  drop.classList.add('has-file');
+  if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+  sourceUrl = URL.createObjectURL(file);
+  showPreview(sourceUrl, file.name, `${bitmap.width}×${bitmap.height} · ${fmtKB(file.size)}`);
   goBtn.disabled = false;
   statusEl.textContent = '';
-  resultEl.hidden = true;
+  downloadEl.hidden = true;
+}
+
+function showPreview(src: string, title: string, info: string): void {
+  previewEl.src = src;
+  previewEl.hidden = false;
+  thumbEl.classList.add('filled');
+  previewTitle.textContent = title;
+  infoEl.textContent = info;
 }
 
 function makeEncoder(bmp: ImageBitmap, type: string): Encoder {
@@ -82,15 +98,15 @@ async function run(): Promise<void> {
     }
     if (lastUrl) URL.revokeObjectURL(lastUrl);
     lastUrl = URL.createObjectURL(result.blob);
-    previewEl.src = lastUrl;
     downloadEl.href = lastUrl;
     downloadEl.download = `${sourceName}-${kb}kb.${EXT[type]}`;
     const w = Math.round(bitmap.width * result.scale);
     const h = Math.round(bitmap.height * result.scale);
-    infoEl.textContent =
+    const info =
       `${fmtKB(sourceSize)} → ${fmtKB(result.blob.size)} (target ${kb} KB) · ${w}×${h}` +
       (type === 'image/png' ? '' : ` · quality ${Math.round(result.quality * 100)}%`);
-    resultEl.hidden = false;
+    showPreview(lastUrl, `${sourceName}-${kb}kb.${EXT[type]}`, info);
+    downloadEl.hidden = false;
     statusEl.textContent = 'Done.';
   } catch (e) {
     statusEl.textContent = e instanceof Error ? e.message : 'Something went wrong.';

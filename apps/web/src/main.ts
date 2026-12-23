@@ -12,5 +12,29 @@ function showTool(): void {
   }
 }
 
+// Quick-pick size chips and the "N means about N KB" hint under each size input.
+function wireSizeHelpers(): void {
+  for (const chips of document.querySelectorAll<HTMLElement>('.chips')) {
+    const input = document.getElementById(chips.dataset.for!) as HTMLInputElement;
+    const hint = document.querySelector<HTMLElement>(`.hint[data-for="${input.id}"]`)!;
+    const sync = () => {
+      const kb = Number(input.value);
+      hint.textContent = kb > 0 ? `${kb} means about ${kb} KB target size` : 'Enter a target size in KB';
+      for (const chip of chips.querySelectorAll<HTMLButtonElement>('.chip')) {
+        chip.classList.toggle('active', Number(chip.dataset.kb) === kb);
+      }
+    };
+    chips.addEventListener('click', (e) => {
+      const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+      if (!chip) return;
+      input.value = chip.dataset.kb!;
+      sync();
+    });
+    input.addEventListener('input', sync);
+    sync();
+  }
+}
+
 window.addEventListener('hashchange', showTool);
 showTool();
+wireSizeHelpers();

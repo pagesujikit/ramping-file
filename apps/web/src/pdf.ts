@@ -5,11 +5,12 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const fileInput = $<HTMLInputElement>('pdfFile');
 const drop = $<HTMLLabelElement>('pdfDrop');
 const dropText = $<HTMLSpanElement>('pdfDropText');
+const dropSub = $<HTMLSpanElement>('pdfDropSub');
+const titleEl = $<HTMLElement>('pdfTitle');
 const kbInput = $<HTMLInputElement>('pdfKb');
 const goBtn = $<HTMLButtonElement>('pdfGo');
 const statusEl = $<HTMLParagraphElement>('pdfStatus');
-const resultEl = $<HTMLElement>('pdfResult');
-const infoEl = $<HTMLParagraphElement>('pdfInfo');
+const infoEl = $<HTMLElement>('pdfInfo');
 const downloadEl = $<HTMLAnchorElement>('pdfDownload');
 
 let file: File | null = null;
@@ -25,10 +26,14 @@ function loadFile(next: File): void {
     return;
   }
   file = next;
-  dropText.textContent = `${file.name} · ${fmtKB(file.size)}`;
+  dropText.textContent = file.name;
+  dropSub.textContent = 'click to choose a different PDF';
+  drop.classList.add('has-file');
+  titleEl.textContent = file.name;
+  infoEl.textContent = fmtKB(file.size);
   goBtn.disabled = false;
   statusEl.textContent = '';
-  resultEl.hidden = true;
+  downloadEl.hidden = true;
 }
 
 function finish(message: string): void {
@@ -47,7 +52,7 @@ async function run(): Promise<void> {
   const source = file;
   busy = true;
   goBtn.disabled = true;
-  resultEl.hidden = true;
+  downloadEl.hidden = true;
   statusEl.textContent = 'Working…';
 
   const worker = new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' });
@@ -69,7 +74,7 @@ async function run(): Promise<void> {
       downloadEl.href = lastUrl;
       downloadEl.download = `${source.name.replace(/\.pdf$/i, '')}-resized.pdf`;
       infoEl.textContent = `${fmtKB(source.size)} → ${fmtKB(msg.data.length)} (target ${kb} KB)`;
-      resultEl.hidden = false;
+      downloadEl.hidden = false;
       stop(msg.ok ? 'Done.' : `Could not get under ${kb} KB. This is the smallest result.`);
     }
   };
